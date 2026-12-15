@@ -2510,12 +2510,13 @@ async function loginAs(n,nm){
   const start=(d,h)=>{const now=normalizeStudent(readKey(KEY_S));const base=d?JSON.parse(JSON.stringify(d)):defaultStudent();
     base.profile={num:n,name:nm};base.settings=Object.assign({},defaultStudent().settings,base.settings||{},{server:now.settings.server,bgm:now.settings.bgm,sound:now.settings.sound});
     base.fq=now.fq;base.dev=now.dev;if(!d){base.outbox=[];base.myq=[];}
-    base.pinHash=h||'';base.srvChk=(srvOK||(cand&&cand.src==='srv'))?1:(base.srvChk&&cand&&cand.src==='cur'?1:0);
+    base.pinHash=h||'';if(MATE&&h&&!isTP({num:n,name:nm}))MATE.setKey('forge',JSON.stringify({n,nm,h}));base.srvChk=(srvOK||(cand&&cand.src==='srv'))?1:(base.srvChk&&cand&&cand.src==='cur'?1:0);
     const next=normalizeStudent(base);writeKey(KEY_S,next);S=next;UI.quiz.cur=null;UI.quiz.streak=0;UI.lastPity=null;UI.mk=null;UI.tab='home';sfx('success');enterStudent();
     if(cand&&cand.src!=='cur')toast(cand.src==='srv'?'반 서버에서 기록을 불러왔어요. 반가워요!':`다시 왔구나, ${nm}! 반가워요`,'good');
     if(srvUrl()&&!TESTM())setTimeout(()=>srvSave(true),1500);};
   if(NOPIN){start(cand&&cand.d,cand&&cand.d.pinHash);return;}
   const ph=cand&&cand.d.pinHash;
+  if(ph&&MATE_H&&ph===MATE_H){start(cand.d,ph);return;}
   if(ph){openStuPin({mode:'verify',n,nm,hash:ph,note:cand.src==='srv'?'반 서버에서 내 기록을 찾았어요!':'',onOk:h=>start(cand.d,h)});return;}
   openStuPin({mode:'create',n,nm,note:cand?'이제부터 내 기록은 비밀번호로 지켜요!':'처음 왔구나! 반가워요',onOk:h=>start(cand&&cand.d,h)});}
 function logout(){if(UI.busy)return;
@@ -3854,6 +3855,9 @@ function syncFromStorage(){
 window.addEventListener('storage',e=>{if(e.key===KEY_S||e.key===KEY_T)syncFromStorage();});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')syncFromStorage();});
 
+/* 메이트 통행증(12/15): 메이트 오락실에서 열면, 한 번 들어간 뒤로는 출석부·비밀번호 없이 바로 들어감 */
+const MATE=(()=>{try{if(window.parent!==window&&parent.location.origin===location.origin&&parent.MATE_BRIDGE&&parent.MATE_BRIDGE.who())return parent.MATE_BRIDGE;}catch(e){}return null;})();
+let MATE_H=null;
 function boot(){
   storageOK=testStorage();
   S=normalizeStudent(readKey(KEY_S));T=normalizeTeacher(readKey(KEY_T));
@@ -3861,6 +3865,7 @@ function boot(){
   if(!storageOK)showBanner('이 화면에서는 기록이 저장되지 않아요. 내려받은 앱 파일을 크롬에서 직접 열어 주세요.');
   if(T.lastMode!=='student')mutateT(t=>{t.lastMode='student';});
   renderWelcome();   // 앱을 켜면 무조건 첫 화면(출석부)부터
+  if(MATE){let k=null;try{k=JSON.parse(MATE.key('forge')||'null');}catch(e){}if(k&&k.n&&k.nm&&k.h){MATE_H=k.h;loginAs(k.n,k.nm).catch(e=>console.warn(e));}}
 }
 if(/sftest/.test(location.search))window.__SF={GEN,UNIT_GEN,parseDonationCode,makeDonationCode,packCode,unpackCode,ENH,DONATE_SCORE,UI,itemSVG,hallData,normalizeStudent,getS:()=>S,getT:()=>T,setS:x=>{S=normalizeStudent(x);saveS();},setT:x=>{T=normalizeTeacher(x);saveT();},enterTeacher,enterStudent,go,goT,SRV,srvKick,srvTick,BGM,friendQuestion,buildFQ,srvSave};
 boot();
