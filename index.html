@@ -1114,6 +1114,7 @@ html.nomo *,html.nomo *::before,html.nomo *::after{animation-duration:.001s!impo
 html.nomo #fx-root,html.nomo .spk{display:none!important}
 .lnk.mo{margin-left:6px}
 </style>
+<script src="/grimchingu/ban/gate.js?v=1"></script>
 </head>
 <body>
 <div id="bg"><svg class="bunt bl" viewBox="0 0 330 110" aria-hidden="true"><path d="M0 8Q150 62 320 4" fill="none" stroke="#d9b98c" stroke-width="2.5"/><g class="flag" style="transform-origin:22px 15px;animation-delay:0.00s"><path d="M5 13L39 13L22 49Z" fill="#ffb4a2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:65px 26px;animation-delay:-0.37s"><path d="M48 24L82 24L65 60Z" fill="#ffe08a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:110px 32px;animation-delay:-0.74s"><path d="M93 30L127 30L110 66Z" fill="#bfe8cf" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:155px 34px;animation-delay:-1.11s"><path d="M138 32L172 32L155 68Z" fill="#a9d8f2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:201px 31px;animation-delay:-1.48s"><path d="M184 29L218 29L201 65Z" fill="#f9c5dc" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:248px 24px;animation-delay:-1.85s"><path d="M231 22L265 22L248 58Z" fill="#d9c8ff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:296px 12px;animation-delay:-2.22s"><path d="M279 10L313 10L296 46Z" fill="#ffb4a2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g></svg><svg class="bunt br" viewBox="0 0 330 110" aria-hidden="true"><path d="M0 8Q150 62 320 4" fill="none" stroke="#d9b98c" stroke-width="2.5"/><g class="flag" style="transform-origin:22px 15px;animation-delay:0.00s"><path d="M5 13L39 13L22 49Z" fill="#ffb4a2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:65px 26px;animation-delay:-0.37s"><path d="M48 24L82 24L65 60Z" fill="#ffe08a" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:110px 32px;animation-delay:-0.74s"><path d="M93 30L127 30L110 66Z" fill="#bfe8cf" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:155px 34px;animation-delay:-1.11s"><path d="M138 32L172 32L155 68Z" fill="#a9d8f2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:201px 31px;animation-delay:-1.48s"><path d="M184 29L218 29L201 65Z" fill="#f9c5dc" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:248px 24px;animation-delay:-1.85s"><path d="M231 22L265 22L248 58Z" fill="#d9c8ff" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g><g class="flag" style="transform-origin:296px 12px;animation-delay:-2.22s"><path d="M279 10L313 10L296 46Z" fill="#ffb4a2" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></g></svg><i class="spk" style="left:8%;top:30%;animation-delay:-1s;--s:1"></i><i class="spk" style="left:22%;top:70%;animation-delay:-3s;--s:0.7"></i><i class="spk" style="left:36%;top:22%;animation-delay:-5s;--s:0.8"></i><i class="spk" style="left:52%;top:82%;animation-delay:-2s;--s:1.1"></i><i class="spk" style="left:64%;top:40%;animation-delay:-6s;--s:0.7"></i><i class="spk" style="left:78%;top:66%;animation-delay:-4s;--s:0.9"></i><i class="spk" style="left:90%;top:26%;animation-delay:-7s;--s:0.8"></i><i class="spk" style="left:14%;top:52%;animation-delay:-8s;--s:0.6"></i><i class="spk" style="left:46%;top:48%;animation-delay:-9s;--s:0.6"></i><i class="spk" style="left:84%;top:86%;animation-delay:-10s;--s:0.7"></i></div>
@@ -1125,31 +1126,15 @@ html.nomo #fx-root,html.nomo .spk{display:none!important}
 (() => {
 'use strict';
 const PRISTINE='<!DOCTYPE html>\n'+document.documentElement.outerHTML; // 학생용 파일 만들기에 써요
-/* 반 나누기 (12/20) — 주소 ?ban=학교-학년-반 (예: ?ban=한동초-4-1)
-   · 학교마다 서버 칸이 하나(같은 학교 반끼리는 반 번호로 함께), 우리 학교(조천초)는 예전 데이터 그대로
-   · 주소에 반이 있으면 이 기기에 기억(같은 주소의 게임끼리 함께 씀), 없으면 기억한 반, 그것도 없으면 조천초
-   · ?ban=조천초-5-2 로 열면 기억을 지우고 조천초로 돌아옴 · MATE 안에서 열리면 늘 조천초
-   · &t=1 : 선생님 주소(그 학교·반에 선생님이 아직 없으면 처음 들어온 사람이 선생님) */
+/* 학교 코드 (12/20) — 게임을 열 때 '학교 코드' 창(/grimchingu/ban/gate.js)에서 정한 학교 칸만 씀
+   · 조천초 코드이거나 MATE 안이면 예전 데이터 그대로(home)
+   · 다른 학교는 코드 목록의 칸 이름(c + 16진수 8자리) 아래에 따로 저장 */
 const BAN = (() => {
-  const HOME = '조천초', LS = 'ban.v1';
-  const school = s => { s = String(s || '').normalize('NFC').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); s = s.replace(/(초등학교|초교|초등|초)$/, ''); return s ? s.slice(0, 9) + '초' : ''; };
-  const parse = v => {
-    if (!v) return null; const p = String(v).split(/[-_]/); if (p.length < 3) return null;
-    const c = +p.pop(), g = +p.pop(), s = school(p.join(''));
-    if (!s || !(g >= 1 && g <= 6) || !(c >= 1 && c <= 30) || c % 1 || g % 1) return null;
-    return { s, g, c, cls: s + '_' + g + '_' + c };
-  };
   let inMate = false; try { inMate = window.parent !== window && !!parent.MATE_BRIDGE; } catch (e) { }
-  let cur = null, q = null, t = false;
-  try { const sp = new URLSearchParams(location.search); q = sp.get('ban'); t = sp.get('t') === '1'; } catch (e) { }
-  try {
-    const u = parse(q);
-    if (u) { if (u.s === HOME) localStorage.removeItem(LS); else localStorage.setItem(LS, u.cls); cur = u; }
-    else cur = parse(localStorage.getItem(LS));
-  } catch (e) { }
-  if (inMate || (cur && cur.s === HOME)) cur = null;
-  return cur ? { home: false, key: cur.s, cls: cur.cls, s: cur.s, g: cur.g, c: cur.c, name: `${cur.s} ${cur.g}학년 ${cur.c}반`, t }
-    : { home: true, key: HOME, cls: '조천초_5_2', s: HOME, g: 5, c: 2, name: '', t: false };
+  let s = null; try { s = JSON.parse(localStorage.getItem('ban.v2') || 'null'); } catch (e) { }
+  if (inMate || !s || !/^c[0-9a-f]{8}$/.test(s.k || '')) return { home: true, key: '조천초', cls: '조천초_5_2', s: '조천초', name: '', t: false };
+  const n = String(s.n || '').slice(0, 20);
+  return { home: false, key: s.k, cls: s.k, s: n, name: n, t: false };
 })();
 const SERVER_URL=!BAN.home?'':/*SRV*/'https://script.google.com/macros/s/AKfycbwWGXLa0yZ6nY-bSfXEfKRCdcxNQp5nUEuGtRx-y_oJg4dKN7JygQlJFUm3kLCpLqWgOg/exec'/*SRV*/; // 우리 반 실시간 서버 주소 (선생님 화면에서 넣으면 학생용 파일에 자동으로 들어가요)
 
