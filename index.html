@@ -3134,10 +3134,10 @@ function pinKey(k){if(UI.mode!=='pin')return;if(k==='back'){pinBuf=pinBuf.slice(
   else if(pinMode==='verify'&&pinBuf.length===4&&hashPin(pinBuf)===T.pin){autoKey(pinBuf);pinMode='create';pinFirst=null;pinBuf='';updatePinUI();}}   // 예전 4자리: 맞으면 새 6자리 만들기
 function pinShake(msg){const d=$('#pin-dots');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');}sfx('wrong');toast(msg,'bad');updatePinUI();}
 function pinDone(){if(pinBuf.length!==6)return;const v=pinBuf;pinBuf='';
-  if(pinMode==='verify'){if(hashPin(v)===T.pin){autoKey(v);if(pinNext)pinNext();}else pinShake('비밀번호가 달라요');return;}
+  if(pinMode==='verify'){if(hashPin(v)===T.pin){autoKey(v);if(MATE_T)MATE_T.setTKey('forge',v);if(pinNext)pinNext();}else pinShake('비밀번호가 달라요');return;}
   if(pinFirst===null){pinFirst=v;updatePinUI();return;}
   if(pinFirst!==v){pinFirst=null;pinShake('두 번 입력한 숫자가 달라요');return;}
-  mutateT(t=>{t.pin=hashPin(v);});autoKey(v);
+  mutateT(t=>{t.pin=hashPin(v);});autoKey(v);if(MATE_T)MATE_T.setTKey('forge',v);
   if(pinNext)pinNext();toast('비밀번호를 만들었어요. 잊으면 반 서버 비밀번호로 다시 만들 수 있어요','good');}
 /* 선생님 비밀번호가 서버 비밀번호와 같으면 자동으로 연결해요 */
 function autoKey(v){if(T.tkey||!srvUrl())return;srvGet({a:'ping',key:v}).then(r=>{if(r.teacher){mutateT(t=>{t.tkey=v;});if(UI.mode==='teacher'){SRV.sig='';srvKick(true);if(UI.tTab==='review')renderReview();}}}).catch(()=>{});}
@@ -3873,6 +3873,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 
 /* 메이트 통행증(12/15): 메이트 오락실에서 열면, 한 번 들어간 뒤로는 출석부·비밀번호 없이 바로 들어감 */
 const MATE=(()=>{try{if(window.parent!==window&&parent.location.origin===location.origin&&parent.MATE_BRIDGE&&parent.MATE_BRIDGE.who())return parent.MATE_BRIDGE;}catch(e){}return null;})();
+const MATE_T=(()=>{try{const B=window.parent!==window&&parent.location.origin===location.origin&&parent.MATE_BRIDGE;if(B&&B.teacher&&B.teacher())return B;}catch(e){}return null;})();   // 12/20 메이트 선생님
 let MATE_H=null;
 function boot(){
   storageOK=testStorage();
@@ -3884,6 +3885,7 @@ function boot(){
   if(T.lastMode!=='student')mutateT(t=>{t.lastMode='student';});
   renderWelcome();   // 앱을 켜면 무조건 첫 화면(출석부)부터
   if(MATE){let k=null;try{k=JSON.parse(MATE.key('forge')||'null');}catch(e){}if(k&&k.n&&k.nm&&k.h){MATE_H=k.h;loginAs(k.n,k.nm).catch(e=>console.warn(e));}}
+  else if(MATE_T){openPin(enterTeacher);const k=MATE_T.tKey('forge');if(/^\d{6}$/.test(k||'')&&T.pin&&hashPin(k)===T.pin){pinBuf=k;pinDone();}}   // 12/20 메이트 선생님: 선생님 비밀번호 화면으로 바로
 }
 if(/sftest/.test(location.search))window.__SF={GEN,UNIT_GEN,parseDonationCode,makeDonationCode,packCode,unpackCode,ENH,DONATE_SCORE,UI,itemSVG,hallData,normalizeStudent,getS:()=>S,getT:()=>T,setS:x=>{S=normalizeStudent(x);saveS();},setT:x=>{T=normalizeTeacher(x);saveT();},enterTeacher,enterStudent,go,goT,SRV,srvKick,srvTick,BGM,friendQuestion,buildFQ,srvSave,openStuPin,spKey,hashStu,getSP:()=>SP,openPin,pinKey,hashPin,getPin:()=>({pinMode,pinFirst})};
 boot();
