@@ -3251,8 +3251,11 @@ function renderTSet(){
       <div class="pnl rib-top"><div class="rib gold">${GI.flag}<span class="ot">학급 목표 점수</span></div><div class="row" style="margin-top:0"><input class="tinput" id="goal" inputmode="numeric" value="${T.goal}" style="max-width:170px"><button class="cb green sm" id="goal-save"><span class="ot">저장</span></button></div><p class="small muted" style="margin:10px 0 0">명예의 전당에서 우리 반이 함께 모은 점수와 같이 보여 줘요.</p></div>
       <div class="pnl rib-top"><div class="rib gold">${GI.lock}<span class="ot">비밀번호</span></div><div class="row" style="margin-top:0"><button class="cb blue sm" id="pin-change"><span class="ot">선생님 비밀번호 바꾸기</span></button></div>
         <p class="small muted" style="margin:12px 0 6px;line-height:1.6"><b>학생이 비밀번호를 잊었을 때</b><br>그 학생 화면의 "비밀번호를 잊었어요"에서 선생님 비밀번호(${'서버 비밀번호'})를 넣어 주면 바로 새로 만들 수 있어요. 멀리서 지우려면 아래에 번호·이름을 넣어요.</p>
-        <div class="row" style="margin-top:0;flex-wrap:wrap"><input class="tinput" id="rp-num" inputmode="numeric" maxlength="2" placeholder="번호" style="max-width:80px"><input class="tinput" id="rp-name" maxlength="10" placeholder="이름" style="max-width:140px"><button class="cb pink sm" id="rp-go"><span class="ot">학생 비밀번호 지우기</span></button></div><div class="small" id="rp-msg" style="margin-top:6px"></div></div>
+        <div class="row" style="margin-top:0;flex-wrap:wrap"><input class="tinput" id="rp-num" inputmode="numeric" maxlength="2" placeholder="번호" style="max-width:80px"><input class="tinput" id="rp-name" maxlength="10" placeholder="이름" style="max-width:140px"><button class="cb pink sm" id="rp-go"><span class="ot">학생 비밀번호 지우기</span></button></div><div class="small" id="rp-msg" style="margin-top:6px"></div>
+        ${stuListHTML()}</div>
     </div></div>`;
+  document.querySelectorAll('[data-rpn]').forEach(b=>b.addEventListener('click',()=>{const n=+b.dataset.rpn,nm=b.dataset.rpm;
+    confirmBox(`${n}번 ${nm} 비밀번호 초기화`,'다음에 들어올 때 새 비밀번호를 정해요. 기록은 그대로 남아요.','초기화',async()=>{try{await resetStuPinOnServer(n,nm);toast(`${n}번 ${nm} 비밀번호를 초기화했어요`,'good');}catch(e){toast(e.message||'초기화하지 못했어요','bad');}});}));
   $('#rp-go').addEventListener('click',async()=>{const n=parseInt($('#rp-num').value,10),nm=$('#rp-name').value.trim(),msg=$('#rp-msg');if(!(n>=1&&n<=CONFIG.MAX_NUM)||!nm){msg.textContent='번호와 이름을 써 주세요';return;}
     const b=$('#rp-go');b.disabled=true;msg.textContent='지우는 중…';try{await resetStuPinOnServer(n,nm);msg.innerHTML=`<b>${n}번 ${esc(nm)}</b> 비밀번호를 지웠어요. 다음에 들어올 때 새로 만들어요.`;sfx('success');}catch(e){msg.textContent=String(e&&e.message||e).replace(/^Error: /,'');}b.disabled=false;});
   $('#roster-save').addEventListener('click',()=>{const r={};let bad=0;$('#roster').value.split(/\r?\n/).forEach(line=>{if(!line.trim())return;const m=/^\s*(\d{1,2})\s*(?:번)?\s*[.)\-:,\t]?\s*(.+?)\s*$/.exec(line);if(m&&+m[1]>=1){r[+m[1]]=m[2].slice(0,10);}else bad++;});
@@ -3683,6 +3686,10 @@ function changeStuPin(){if(!S.profile||isTP(S.profile))return;const n=S.profile.
   const done=h=>{mutateS(s=>{s.pinHash=h;});srvSave(true);enterStudent();toast('비밀번호를 바꿨어요','good');};
   const mk=()=>openStuPin({mode:'create',n,nm,note:'새 비밀번호를 만들어요',back:enterStudent,backLabel:'게임으로 돌아가기',onOk:done});
   if(S.pinHash)openStuPin({mode:'verify',n,nm,hash:S.pinHash,note:'지금 비밀번호를 먼저 눌러요',back:enterStudent,backLabel:'게임으로 돌아가기',onOk:mk});else mk();}
+/* 선생님 설정: 학생 목록(명단 + 기증한 학생) → 줄마다 비밀번호 초기화 (12/20) */
+function stuListHTML(){const nm=Object.assign({},namesOf(T.entries),T.roster),nums=Object.keys(nm).map(Number).filter(n=>n>=1&&nm[n]).sort((a,b)=>a-b);
+  if(!nums.length)return '';
+  return `<div class="stulist" style="margin-top:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px">${nums.map(n=>`<div class="well" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${n}번 ${esc(nm[n])}</span><button class="cb pink sm" data-rpn="${n}" data-rpm="${esc(nm[n])}"${srvUrl()?'':' disabled'}><span class="ot">비밀번호 초기화</span></button></div>`).join('')}</div>`;}
 /* 선생님 설정: 학생 비밀번호 지우기 (반 서버 기록에서) */
 async function resetStuPinOnServer(n,nm){if(!srvUrl())throw new Error('반 서버가 연결되지 않았어요');
   const r=await srvGet({a:'load',num:n,name:nm});if(!r||!r.data)throw new Error('반 서버에 그 학생 기록이 없어요');
