@@ -3085,7 +3085,7 @@ function openSettings(){if(UI.busy)return;const on=S.settings.sound!==false,bg=S
     <div class="well setrow"><div><b>내 기록 지킴이</b><small id="s-savest">${srvUrl()?"반 서버에 자동으로 저장돼요. 기기가 바뀌어도 번호·이름으로 이어서 할 수 있어요":"반 서버가 연결되면 자동으로 저장돼요"}</small></div>${srvUrl()?`<button class="cb green sm" id="s-save"><span class="ot">지금 저장</span></button>`:""}</div>
     <div class="well setrow"><div><b>우리 반 서버</b><small>${srvUrl()?'연결됨 · 전당·진열장·랭킹 실시간':'연결 안 됨 · 선생님이 알려 줄 때만'}</small></div><button class="cb blue sm" id="s-srv"><span class="ot">${srvUrl()?'보기':'연결'}</span></button></div>
     <div class="well setrow"><div><b>선생님 화면</b><small>기증 등록 · 진열장 · 랭킹</small></div><button class="cb sm" id="s-t"><span class="ot">열기</span></button></div>
-    <div class="well setrow"><div><b>내 비밀번호</b><small>친구가 내 기록에 못 들어오게 지켜 주는 숫자 4자리예요</small></div><button class="cb blue sm" id="s-pin"><span class="ot">바꾸기</span></button></div>
+    <div class="well setrow"><div><b>내 비밀번호</b><small>친구가 내 기록에 못 들어오게 지켜 주는 숫자 6자리예요</small></div><button class="cb blue sm" id="s-pin"><span class="ot">바꾸기</span></button></div>
     <div class="well setrow"><div><b>로그아웃</b><small>처음 화면(출석부)으로 돌아가요 · 기록은 저장돼요</small></div><button class="cb sm" id="s-logout"><span class="ot">로그아웃</span></button></div>
     <div class="well setrow"><div><b>처음부터 다시 하기</b><small>내 기록이 모두 지워져요</small></div><button class="cb red sm" id="s-reset"><span class="ot">지우기</span></button></div>
   </div><button class="cb gray block" data-close><span class="ot">닫기</span></button>`,
@@ -3117,7 +3117,7 @@ function openPin(next){
   UI.pinFrom=UI.mode;UI.mode='pin';pinNext=next;pinBuf='';pinFirst=null;pinMode=T.pin?'verify':'create';
   app.innerHTML=`<div class="full"><div class="pnl rib-top pinbox"><div class="rib gold">${GI.lock}<span class="ot" id="pin-title"></span></div>
     <p class="muted" id="pin-sub" style="margin:6px 0 0"></p>
-    <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-dots" id="pin-dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','back'].map(k=>k===''?'<span></span>':`<button class="key" data-pk="${k}" aria-label="${k==='back'?'지우기':k}">${k==='back'?GI.back2:k}</button>`).join('')}</div>
     <div style="margin-top:12px"><button class="lnk" id="pin-back">${UI.pinFrom==='student'?'학생 화면으로':'처음 화면으로'}</button>${T.pin?`<button class="lnk" id="pin-forgot">비밀번호를 잊었어요</button>`:''}</div></div></div>`;
   $$('[data-pk]').forEach(b=>b.addEventListener('click',()=>pinKey(b.dataset.pk)));
@@ -3127,11 +3127,13 @@ function openPin(next){
 }
 function updatePinUI(){const t=$('#pin-title'),s=$('#pin-sub');if(!t)return;
   t.textContent=pinMode==='verify'?'선생님 비밀번호':'비밀번호 만들기';
-  s.textContent=pinMode==='verify'?'숫자 4자리를 입력하세요':(pinFirst===null?'이 기기에서 쓸 숫자 4자리를 정해 주세요':'확인을 위해 한 번 더 입력해 주세요');
+  s.textContent=pinMode==='verify'?'숫자 6자리를 입력하세요':(pinFirst===null?'숫자 6자리를 정해 주세요':'확인을 위해 한 번 더 입력해 주세요');
   $$('#pin-dots i').forEach((d,i)=>d.classList.toggle('on',i<pinBuf.length));}
-function pinKey(k){if(UI.mode!=='pin')return;if(k==='back'){pinBuf=pinBuf.slice(0,-1);updatePinUI();return;}if(pinBuf.length>=4)return;pinBuf+=k;sfx('tap');updatePinUI();if(pinBuf.length===4)setTimeout(pinDone,180);}
+function pinKey(k){if(UI.mode!=='pin')return;if(k==='back'){pinBuf=pinBuf.slice(0,-1);updatePinUI();return;}if(pinBuf.length>=6)return;pinBuf+=k;sfx('tap');updatePinUI();
+  if(pinBuf.length===6)setTimeout(pinDone,180);
+  else if(pinMode==='verify'&&pinBuf.length===4&&hashPin(pinBuf)===T.pin){autoKey(pinBuf);pinMode='create';pinFirst=null;pinBuf='';updatePinUI();}}   // 예전 4자리: 맞으면 새 6자리 만들기
 function pinShake(msg){const d=$('#pin-dots');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');}sfx('wrong');toast(msg,'bad');updatePinUI();}
-function pinDone(){if(pinBuf.length!==4)return;const v=pinBuf;pinBuf='';
+function pinDone(){if(pinBuf.length!==6)return;const v=pinBuf;pinBuf='';
   if(pinMode==='verify'){if(hashPin(v)===T.pin){autoKey(v);if(pinNext)pinNext();}else pinShake('비밀번호가 달라요');return;}
   if(pinFirst===null){pinFirst=v;updatePinUI();return;}
   if(pinFirst!==v){pinFirst=null;pinShake('두 번 입력한 숫자가 달라요');return;}
@@ -3263,9 +3265,9 @@ function renderTSet(){
   $('#tm-go').addEventListener('click',()=>{if(!T.testMode)mutateT(t=>{t.testMode=true;});swapToTeacherPlay();UI.tab='forge';leaveToStudent();});
   $('#pin-change').addEventListener('click',openPinChange);
 }
-function openPinChange(){openModal({title:'비밀번호 바꾸기',html:`<div class="wform" style="grid-template-columns:1fr 1fr;margin:4px 0"><label class="field"><span>새 비밀번호</span><input id="np1" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></label><label class="field"><span>한 번 더</span><input id="np2" type="password" inputmode="numeric" maxlength="4" autocomplete="new-password"></label></div><div class="err" id="np-err"></div><div class="mact"><button class="cb gray" data-close><span class="ot">취소</span></button><button class="cb green" id="np-ok"><span class="ot">바꾸기</span></button></div>`,
+function openPinChange(){openModal({title:'비밀번호 바꾸기',html:`<div class="wform" style="grid-template-columns:1fr 1fr;margin:4px 0"><label class="field"><span>새 비밀번호</span><input id="np1" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label><label class="field"><span>한 번 더</span><input id="np2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password"></label></div><div class="err" id="np-err"></div><div class="mact"><button class="cb gray" data-close><span class="ot">취소</span></button><button class="cb green" id="np-ok"><span class="ot">바꾸기</span></button></div>`,
   onOpen:(m,api)=>{setTimeout(()=>$('#np1',m).focus(),60);$('#np-ok',m).addEventListener('click',()=>{const a=$('#np1',m).value,b=$('#np2',m).value;
-    if(!/^\d{4}$/.test(a)){$('#np-err',m).textContent='숫자 4자리로 써 주세요';return;}if(a!==b){$('#np-err',m).textContent='두 번 입력한 숫자가 달라요';return;}
+    if(!/^\d{6}$/.test(a)){$('#np-err',m).textContent='숫자 6자리로 써 주세요';return;}if(a!==b){$('#np-err',m).textContent='두 번 입력한 숫자가 달라요';return;}
     mutateT(t=>{t.pin=hashPin(a);});api.close();toast('비밀번호를 바꿨어요','good');});}});}
 
 /* 반 서버 코드 (선생님 설정에서 복사) */
@@ -3632,7 +3634,7 @@ function fitQuestion(){const scr=$('#scr-quiz'),card=$('#qcard'),qt=card&&card.q
 let fitT=null;window.addEventListener('resize',()=>{clearTimeout(fitT);fitT=setTimeout(fitQuestion,150);});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(fitQuestion,50));
 
-/* ════════════ 학생 비밀번호 (숫자 4자리) ════════════ */
+/* ════════════ 학생 비밀번호 (숫자 6자리, 예전 4자리는 맞으면 바로 새 6자리로) ════════════ */
 const hashStu=(n,nm,v)=>'s'+fnv('stu|'+n+'|'+nm+'|'+v+'|'+SALT).toString(36)+fnv(SALT+'|'+v+'|'+nm).toString(36);
 const NOPIN=/sftest/.test(location.search)&&/nopin/.test(location.search);
 let SP=null;
@@ -3641,7 +3643,7 @@ function openStuPin(o){if(curModal)curModal.close(true);SP=Object.assign({buf:''
     <div class="sp-who"><span class="fd">${o.n}번</span> ${esc(o.nm)}</div>
     ${o.note?`<p class="sp-note">${o.note}</p>`:''}
     <p class="muted" id="sp-sub" style="margin:4px 0 0"></p>
-    <div class="pin-dots" id="sp-dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pin-dots" id="sp-dots"><i></i><i></i><i></i><i></i><i></i><i></i></div>
     <div class="pinpad">${['1','2','3','4','5','6','7','8','9','','0','back'].map(k=>k===''?'<span></span>':`<button class="key" data-sk="${k}" aria-label="${k==='back'?'지우기':k}">${k==='back'?GI.back2:k}</button>`).join('')}</div>
     <div class="sp-links"><button class="lnk" id="sp-back">${o.backLabel||'처음 화면으로'}</button>${o.mode==='verify'?'<button class="lnk" id="sp-forgot">비밀번호를 잊었어요</button>':''}</div></div></div>`;
   $$('[data-sk]').forEach(b=>b.addEventListener('click',()=>spKey(b.dataset.sk)));
@@ -3650,11 +3652,13 @@ function openStuPin(o){if(curModal)curModal.close(true);SP=Object.assign({buf:''
   updateSP();bgmUpdate();}
 function updateSP(){if(!SP)return;const t=$('#sp-title'),s=$('#sp-sub');if(!t)return;
   t.textContent=SP.mode==='verify'?'비밀번호 입력':'비밀번호 만들기';
-  s.innerHTML=SP.mode==='verify'?'내 비밀번호 <b>숫자 4자리</b>를 눌러요':(SP.first===null?'친구가 내 기록에 못 들어오게 <b>숫자 4자리</b>를 정해요':'확인! <b>한 번 더</b> 똑같이 눌러요');
+  s.innerHTML=SP.mode==='verify'?'내 비밀번호 <b>숫자 6자리</b>를 눌러요':(SP.first===null?'친구가 내 기록에 못 들어오게 <b>숫자 6자리</b>를 정해요':'확인! <b>한 번 더</b> 똑같이 눌러요');
   $$('#sp-dots i').forEach((d,i)=>d.classList.toggle('on',i<SP.buf.length));}
-function spKey(k){if(UI.mode!=='spin'||!SP)return;if(SP.buf.length>=4){if(k!=='back')(SP.q=SP.q||[]).push(k);return;}if(k==='back'){SP.buf=SP.buf.slice(0,-1);updateSP();return;}SP.buf+=k;sfx('tap');updateSP();if(SP.buf.length===4)setTimeout(spDone,180);}
+function spKey(k){if(UI.mode!=='spin'||!SP)return;if(SP.buf.length>=6){if(k!=='back')(SP.q=SP.q||[]).push(k);return;}if(k==='back'){SP.buf=SP.buf.slice(0,-1);updateSP();return;}SP.buf+=k;sfx('tap');updateSP();
+  if(SP.buf.length===6)setTimeout(spDone,180);
+  else if(SP.mode==='verify'&&SP.buf.length===4&&hashStu(SP.n,SP.nm,SP.buf)===SP.hash){SP.mode='create';SP.first=null;SP.buf='';SP.q=[];sfx('success');updateSP();}}   // 예전 4자리: 맞으면 새 6자리 만들기
 function spShake(msg){const d=$('#sp-dots');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');}sfx('wrong');toast(msg,'bad');updateSP();}
-function spDone(){if(!SP||SP.buf.length!==4)return;const v=SP.buf;SP.buf='';const q=SP.q||[];SP.q=[];setTimeout(()=>q.forEach(k=>spKey(k)),0);
+function spDone(){if(!SP||SP.buf.length!==6)return;const v=SP.buf;SP.buf='';const q=SP.q||[];SP.q=[];setTimeout(()=>q.forEach(k=>spKey(k)),0);
   if(SP.mode==='verify'){if(hashStu(SP.n,SP.nm,v)===SP.hash){const f=SP.onOk,h=SP.hash;SP=null;sfx('success');f(h);}
     else{SP.fails++;spShake(SP.fails>=3?'비밀번호가 달라요. 잊었으면 아래 "비밀번호를 잊었어요"를 눌러요':'비밀번호가 달라요');}return;}
   if(SP.first===null){SP.first=v;updateSP();return;}
@@ -3881,7 +3885,7 @@ function boot(){
   renderWelcome();   // 앱을 켜면 무조건 첫 화면(출석부)부터
   if(MATE){let k=null;try{k=JSON.parse(MATE.key('forge')||'null');}catch(e){}if(k&&k.n&&k.nm&&k.h){MATE_H=k.h;loginAs(k.n,k.nm).catch(e=>console.warn(e));}}
 }
-if(/sftest/.test(location.search))window.__SF={GEN,UNIT_GEN,parseDonationCode,makeDonationCode,packCode,unpackCode,ENH,DONATE_SCORE,UI,itemSVG,hallData,normalizeStudent,getS:()=>S,getT:()=>T,setS:x=>{S=normalizeStudent(x);saveS();},setT:x=>{T=normalizeTeacher(x);saveT();},enterTeacher,enterStudent,go,goT,SRV,srvKick,srvTick,BGM,friendQuestion,buildFQ,srvSave};
+if(/sftest/.test(location.search))window.__SF={GEN,UNIT_GEN,parseDonationCode,makeDonationCode,packCode,unpackCode,ENH,DONATE_SCORE,UI,itemSVG,hallData,normalizeStudent,getS:()=>S,getT:()=>T,setS:x=>{S=normalizeStudent(x);saveS();},setT:x=>{T=normalizeTeacher(x);saveT();},enterTeacher,enterStudent,go,goT,SRV,srvKick,srvTick,BGM,friendQuestion,buildFQ,srvSave,openStuPin,spKey,hashStu,getSP:()=>SP,openPin,pinKey,hashPin,getPin:()=>({pinMode,pinFirst})};
 boot();
 })();
 </script>
