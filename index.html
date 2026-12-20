@@ -1125,7 +1125,34 @@ html.nomo #fx-root,html.nomo .spk{display:none!important}
 (() => {
 'use strict';
 const PRISTINE='<!DOCTYPE html>\n'+document.documentElement.outerHTML; // 학생용 파일 만들기에 써요
-const SERVER_URL=/*SRV*/'https://script.google.com/macros/s/AKfycbwWGXLa0yZ6nY-bSfXEfKRCdcxNQp5nUEuGtRx-y_oJg4dKN7JygQlJFUm3kLCpLqWgOg/exec'/*SRV*/; // 우리 반 실시간 서버 주소 (선생님 화면에서 넣으면 학생용 파일에 자동으로 들어가요)
+/* 반 나누기 (12/20) — 주소 ?ban=학교-학년-반 (예: ?ban=함덕초-4-1)
+   · 주소에 반이 있으면 그 반으로 정하고 이 기기에 기억(같은 주소의 게임끼리 함께 씀)
+   · 주소에 없으면 기억한 반, 그것도 없으면 우리 반(조천초 5-2) = 예전 데이터 그대로
+   · ?ban=조천초-5-2 로 열면 기억을 지우고 우리 반으로 돌아옴
+   · MATE 안에서 열리면 늘 우리 반
+   · &t=1 : 그 반 선생님 주소(처음 들어온 선생님이 그 반 선생님이 됨) */
+const BAN = (() => {
+  const HOME = '조천초_5_2', LS = 'ban.v1';
+  const school = s => { s = String(s || '').normalize('NFC').toLowerCase().replace(/[^0-9a-z가-힣]/g, ''); s = s.replace(/(초등학교|초교|초등|초)$/, ''); return s ? s.slice(0, 9) + '초' : ''; };
+  const parse = v => {
+    if (!v) return null; const p = String(v).split(/[-_]/); if (p.length < 3) return null;
+    const c = +p.pop(), g = +p.pop(), s = school(p.join(''));
+    if (!s || !(g >= 1 && g <= 6) || !(c >= 1 && c <= 30) || c % 1 || g % 1) return null;
+    return { s, g, c, key: s + '_' + g + '_' + c };
+  };
+  let inMate = false; try { inMate = window.parent !== window && !!parent.MATE_BRIDGE; } catch (e) { }
+  let cur = null, q = null, t = false;
+  try { const sp = new URLSearchParams(location.search); q = sp.get('ban'); t = sp.get('t') === '1'; } catch (e) { }
+  try {
+    const u = parse(q);
+    if (u) { if (u.key === HOME) localStorage.removeItem(LS); else localStorage.setItem(LS, u.key); cur = u; }
+    else cur = parse(localStorage.getItem(LS));
+  } catch (e) { }
+  if (inMate || (cur && cur.key === HOME)) cur = null;
+  return cur ? { home: false, key: cur.key, s: cur.s, g: cur.g, c: cur.c, name: `${cur.s} ${cur.g}학년 ${cur.c}반`, t }
+    : { home: true, key: HOME, s: '조천초', g: 5, c: 2, name: '', t: false };
+})();
+const SERVER_URL=!BAN.home?'':/*SRV*/'https://script.google.com/macros/s/AKfycbwWGXLa0yZ6nY-bSfXEfKRCdcxNQp5nUEuGtRx-y_oJg4dKN7JygQlJFUm3kLCpLqWgOg/exec'/*SRV*/; // 우리 반 실시간 서버 주소 (선생님 화면에서 넣으면 학생용 파일에 자동으로 들어가요)
 
 /* ════════════ 설정 (필요하면 여기 숫자만 바꾸세요) ════════════ */
 const CONFIG = {
@@ -1649,7 +1676,8 @@ const MON_SVG={
 const monSVG=k=>`<svg viewBox="0 0 120 110"><ellipse cx="60" cy="106" rx="44" ry="6" fill="rgba(0,0,0,.15)"/><g class="mb">${MON_SVG[k]}</g></svg>`;
 
 /* ════════════ 저장 ════════════ */
-const KEY_S='sforge.student.v1',KEY_T='sforge.teacher.v1',KEY_P='sforge.profiles.v1';
+const KX=BAN.home?'':'.'+BAN.key;   // 다른 학교 반은 이 기기 저장도 따로
+const KEY_S='sforge.student.v1'+KX,KEY_T='sforge.teacher.v1'+KX,KEY_P='sforge.profiles.v1'+KX;
 const MATK=['stone','crystal','gem','star'];
 let storageOK=true;const MEM={};
 function testStorage(){try{const k='__sf_t';localStorage.setItem(k,'1');localStorage.removeItem(k);return true;}catch(e){return false;}}
@@ -3862,6 +3890,8 @@ function boot(){
   storageOK=testStorage();
   S=normalizeStudent(readKey(KEY_S));T=normalizeTeacher(readKey(KEY_T));
   if(S.profile)saveS();
+  if(!BAN.home){let u='';try{u=new URLSearchParams(location.search).get('srv')||'';}catch(e){}   // 다른 학교 반: 주소의 &srv= 가 그 반 서버
+    if(/^https:\/\/script\.google\.com\/(a\/macros\/[^/]+|macros)\/s\/[^/]+\/exec$/.test(u)&&S.settings.server!==u)mutateS(s=>{s.settings.server=u;});}
   if(!storageOK)showBanner('이 화면에서는 기록이 저장되지 않아요. 내려받은 앱 파일을 크롬에서 직접 열어 주세요.');
   if(T.lastMode!=='student')mutateT(t=>{t.lastMode='student';});
   renderWelcome();   // 앱을 켜면 무조건 첫 화면(출석부)부터
