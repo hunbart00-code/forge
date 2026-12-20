@@ -3137,7 +3137,8 @@ function pinKey(k){if(UI.mode!=='pin')return;if(k==='back'){pinBuf=pinBuf.slice(
 function pinShake(msg){const d=$('#pin-dots');if(d){d.classList.remove('shake');void d.offsetWidth;d.classList.add('shake');}sfx('wrong');toast(msg,'bad');updatePinUI();}
 function pinDone(){if(pinBuf.length!==6)return;const v=pinBuf;pinBuf='';
   if(pinMode==='verify'){
-    const ok=T.pin?hashPin(v)===T.pin:v===TPW.INIT;if(!ok){pinShake('비밀번호가 달라요');return;}
+    const ok=T.pin?hashPin(v)===T.pin:(v===TPW.INIT||v==='000111');if(!ok){pinShake('비밀번호가 달라요');return;}
+    if(!T.pin&&v==='000111'){mutateT(t=>{t.pin=hashPin(v);});}   // 12/20 선생님 비밀번호 000111
     if(v===TPW.INIT){TPW.ask().then(np=>{mutateT(t=>{t.pin=hashPin(np);});autoKey(np);if(MATE_T)MATE_T.setTKey('forge',np);if(pinNext)pinNext();});return;}   // 12/20 초기 비밀번호면 새 비밀번호 정하기
     autoKey(v);if(MATE_T)MATE_T.setTKey('forge',v);if(pinNext)pinNext();return;}
   if(pinFirst===null){pinFirst=v;updatePinUI();return;}
